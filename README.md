@@ -26,3 +26,19 @@
 
 - `index.html` — המשחק המלא, כולל תמונות הפנים השקופות בקובץ עצמו.
 - `qr.html` — שלט QR להדפסה, שפועל גם ללא טעינת ספריית QR חיצונית.
+
+## פרסומות משותפות
+
+המשחק טוען את [ads.js](https://github.com/shalevg12/barberCommon/blob/91e28440a8acc0c526b64208a8fea16a2f8109fe/ads.js) מ־jsDelivr בטעינה אסינכרונית. המשחק זמין גם כשהסקריפט חסום. בעדכון הגרסה יש לעדכן גם את ערך ה־`integrity` ב־`index.html` ולבדוק את חלונות הפרסומת והבדיחה.
+
+אחרי כל שתי פסילות מופיעה פרסומת של אבי וקוקו. כפתור ההסרה מציג בדיחה. מוני הפסילות והצפיות נשמרים בדפדפן.
+
+## בדיקות מובייל
+
+בדיקות מקומיות ב־Chromium עם Playwright ופרופיל זמני. הבדיקה אינה פונה לאתר החי. נדרש Python 3. אפשר להגדיר את המשתנה `CHROMIUM` לנתיב דפדפן קיים במקום התקנת Chromium.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/mobile.py
+```
