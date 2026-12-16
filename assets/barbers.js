@@ -85,7 +85,11 @@ window.Barbers = (() => {
       ctx.scale(scale, scale);
       if (!sheet) {
         const photo = images[name];
-        if (photo.naturalWidth) ctx.drawImage(photo, -36, -65, 72, 72 * photo.naturalHeight / photo.naturalWidth);
+        if (photo.naturalWidth) {
+          const w = pose === 'fly' ? 66 : 114;
+          const h = w * photo.naturalHeight / photo.naturalWidth;
+          ctx.drawImage(photo, -w/2, pose === 'fly' ? -h/2 : -h + 6, w, h);
+        }
         else {
           ctx.font = '44px sans-serif';
           ctx.textAlign = 'center';
@@ -145,6 +149,28 @@ window.Barbers = (() => {
       ctx.rotate(impact ? side * .27 : .045 * bob - .06 * side - pitch * .18);
       ctx.drawImage(face, -headWidth / 2, -height, headWidth, height);
       if (pose === 'record') part(ctx, 7, 0, -height + 7, .85, -.16);
+      if (impact) {
+        // A comic halo spins with the crash, without covering the photograph.
+        ctx.translate(0, -height - 12);
+        for (let i = 0; i < 3; i++) {
+          const angle = time * 7 + i * 2 * Math.PI / 3;
+          ctx.save();
+          ctx.translate(48 * Math.cos(angle), 8 * Math.sin(angle));
+          ctx.rotate(angle);
+          ctx.beginPath();
+          for (let j = 0; j < 10; j++) {
+            const radius = j % 2 ? 6 : 13;
+            ctx.lineTo(radius * Math.cos(j * Math.PI / 5), radius * Math.sin(j * Math.PI / 5));
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#ffce39';
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2.5;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       ctx.restore();
     }
     return { ready, draw };

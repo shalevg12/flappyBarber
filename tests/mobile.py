@@ -31,6 +31,9 @@ def local_only(route):
     url = route.request.url
     if url == "https://test.invalid/":
         route.fulfill(path=ROOT / "index.html")
+    elif url.startswith("https://test.invalid/assets/"):
+        asset = ROOT / "assets" / url.rsplit("/", 1)[1]
+        route.fulfill(path=asset)
     else:
         route.abort()  # Simulate an unavailable ad CDN.
 
@@ -77,6 +80,9 @@ def exercise(page):
         best:{avi:14,koko:2},choice:'koko',sound:false
     }))""")
     page.reload()
+    assert page.inner_text("#aviBest") == "14"
+    assert page.inner_text("#kokoBest") == "2"
+    check_layout(page, "nav a,nav button,.hero,#startBtn,#removeAdsBtn")
     assert page.locator("#home .portal-link").get_attribute("href") == PORTAL
     page.dispatch_event("#helpBtn", "click")
     page.keyboard.press("Escape")
@@ -113,6 +119,31 @@ def exercise(page):
             assert page.inner_text("#score") == "0"
     page.reload()
     assert page.evaluate("JSON.parse(localStorage.flappyBarberV1).best") == {"avi": 14, "koko": 3}
+    assert page.inner_text("#kokoBest") == "3"
+    page.emulate_media(reduced_motion="reduce")
+    page.dispatch_event("[data-hero=avi]", "click")
+    assert page.get_attribute("[data-hero=avi]", "aria-pressed") == "true"
+    assert page.evaluate("step(1)") == 0  # No idle motion.
+    page.dispatch_event("#startBtn", "click")
+    page.keyboard.press("ArrowUp")
+    assert page.evaluate("step(8)") == 1
+    page.dispatch_event("#pauseBtn", "click")
+    assert page.evaluate("step(100)") == 0
+    page.keyboard.press("Escape")
+    page.evaluate("step(80)")
+    assert page.inner_text(".scorebig") == "0"
+    assert not page.is_visible(".note")
+    page.dispatch_event("[data-action=home]", "click")
+    assert page.inner_text("#aviBest") == "14"
+    assert page.get_attribute("#audioBtn", "aria-pressed") == "false"
+    # Missing optional art must still allow starting, crashing and replaying.
+    page.route("**/*.svg", lambda route: route.abort())
+    page.reload()
+    page.dispatch_event("#startBtn", "click")
+    page.dispatch_event("#world", "pointerdown")
+    page.evaluate("step(80)")
+    page.dispatch_event("[data-action=retry]", "click")
+    assert page.inner_text("#best") == "14"
 
 
 if __name__ == "__main__":
